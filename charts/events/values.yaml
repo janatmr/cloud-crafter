@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/janatmr/cloud-crafter/events
-  tag: "18379866391268fc30cf3c2f288335c571d7fc3a"
+  tag: "1.0.1"
   pullPolicy: IfNotPresent
 
 service:
