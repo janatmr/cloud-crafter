@@ -140,9 +140,12 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/${{ matrix.service }}:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/${{ matrix.service }}:${{ steps.version.outputs.value }}
 
-  # Updates each chart's image.tag to the immutable commit SHA just pushed above — the
+  # Updates each chart's image.tag to the SemVer version just pushed to GHCR above — the
   # "versioned deployment artifact -> Git repository desired state" step (spec §18);
-  # Argo CD (Phase 6) is what actually syncs this to a cluster, not this workflow.
+  # Argo CD (Phase 6) is what actually syncs this to a cluster, not this workflow. Uses
+  # the service's own SemVer version (not the commit SHA) so every version field in the
+  # repo stays valid SemVer, matching the SemVer tag already pushed to GHCR alongside the
+  # SHA tag.
   bump-chart-values:
     name: bump-chart-values
     needs: [release-images]
@@ -154,11 +157,12 @@ jobs:
         with:
           ref: main
 
-      - name: Set image.tag to the release SHA in each service chart
+      - name: Set image.tag to each service's SemVer version
         run: |
           set -euo pipefail
           for service in $SERVICES; do
-            sed -i "s/^\(\s*tag:\s*\).*/\1\"${{ github.sha }}\"/" "charts/$service/values.yaml"
+            version=$(node -p "require('./services/$service/package.json').version")
+            sed -i "s/^\(\s*tag:\s*\).*/\1\"$version\"/" "charts/$service/values.yaml"
           done
 
       - name: Commit and push if changed
@@ -171,5 +175,5 @@ jobs:
             exit 0
           fi
           git add charts/*/values.yaml
-          git commit -m "chore(release): bump image tags to ${{ github.sha }} [skip ci]"
+          git commit -m "chore(release): bump image tags to service SemVer versions [skip ci]"
           git push origin HEAD:main
