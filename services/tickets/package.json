@@ -1,6 +1,6 @@
 {
   "name": "cloudcrafter-tickets",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CloudCrafter Tickets service — books tickets and issues receipts.",
   "main": "server.js",
   "scripts": {
