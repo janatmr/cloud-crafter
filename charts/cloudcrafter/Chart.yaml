@@ -12,7 +12,7 @@ dependencies:
     version: "1.0.1"
     repository: "file://../events"
   - name: tickets
-    version: "1.0.0"
+    version: "1.0.1"
     repository: "file://../tickets"
   - name: notifications
     version: "1.0.0"
